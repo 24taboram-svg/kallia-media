@@ -4,18 +4,30 @@ en cursiva, mascota Kal, colores de marca). 1080×1350, una imagen JPG por panta
 
    python3 tools/carrusel.py contenido.json ig/AAAA-MM-DD      → ig/AAAA-MM-DD-1.jpg, -2.jpg, …
 
+Regla del formato: POCO TEXTO Y MUCHO DIBUJO. Cada paso es un título corto, un dibujo grande y, como mucho, una frase.
+
 contenido.json:
 {
   "etiqueta": "TUTORIAL",                       (chip de la portada; "TRUCO DE IA" en los virales)
   "titulo1": "EL GUION DE TU REEL",             (blanco, MAYÚSCULAS, máx. ~20 caracteres)
   "titulo2": "ESCRITO CON IA",                  (azul; la última palabra sale en cursiva)
   "pasos": [                                    (2 a 4)
-    {"titulo": "Cuéntale qué vendes", "texto": "Abre un asistente de IA y dile qué vendes y a quién.",
-     "ejemplo": "Vendo velas artesanales a gente que busca un regalo"}      (ejemplo: opcional)
+    {"titulo": "Dile qué vendes",               (máx. 4 palabras)
+     "visual": "chat",                          (el dibujo grande del paso; ver la lista de abajo)
+     "ejemplo": "Vendo velas artesanales para regalar",   (solo con visual "chat": lo que se le escribe a la IA, máx. 8 palabras)
+     "frase": "Cuanto más concreto, mejor"}     (opcional, máx. 7 palabras)
   ],
-  "remate": ["Sin folio en blanco", "Sin horas pensando"],   (opcional: lo que te ahorras, 2 o 3 líneas cortas)
+  "remate": ["Folio en blanco", "Horas pensando"],   (opcional: lo que te ahorras, 2 o 3 líneas de 2-3 palabras)
   "cuenta": "@kalliastudio.ai"
 }
+
+Dibujos disponibles ("visual"):
+  "chat"           ventana de la IA con el mensaje que se le escribe ("ejemplo") y su respuesta
+  "documento"      hoja con las partes de un texto; "items": hasta 3 etiquetas de una palabra (p. ej. ["Gancho","Idea","Cierre"])
+  "movil"          un móvil con un reel en pantalla
+  "antes_despues"  la foto de un producto antes y después; opcional "items": ["ANTES","DESPUÉS"]
+  "lista"          hasta 3 casillas marcadas en verde; "items": frases de 2-3 palabras
+No repitas el mismo dibujo en dos pasos seguidos si se puede evitar.
 """
 import sys, json, os, math
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
@@ -135,31 +147,108 @@ def portada(c, n):
     np_ = len(c['pasos']); chip(dr, f'EN {np_} PASOS', 540, 640, C['azul'], '#ffffff', 34)
     kal(im, 540, 900, 380, 'feliz', 'saluda'); pie(ImageDraw.Draw(im), 0, n); return im
 
+def degradado(im, caja, c1, c2, radio):
+    x0, y0, x1, y1 = (int(v * S) for v in caja); w, h = x1 - x0, y1 - y0
+    t = (np.mgrid[0:h, 0:w][0] / max(h - 1, 1) * 0.7 + np.mgrid[0:h, 0:w][1] / max(w - 1, 1) * 0.3)[..., None]
+    a, b = np.array(hexa(c1), float), np.array(hexa(c2), float)
+    g = Image.fromarray((a + (b - a) * t).astype('uint8'), 'RGB').convert('RGBA')
+    m = Image.new('L', (w, h), 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, w - 1, h - 1), int(radio * S), fill=255)
+    im.paste(g, (x0, y0), m)
+
+def brillo(dr, cx, cy, r, color='#ffffff'):
+    cx *= S; cy *= S; r *= S; q = r * 0.22
+    dr.polygon([(cx, cy - r), (cx + q, cy - q), (cx + r, cy), (cx + q, cy + q), (cx, cy + r), (cx - q, cy + q), (cx - r, cy), (cx - q, cy - q)], fill=color)
+
+def producto(dr, cx, cy, h, cuerpo, tapa, etiqueta):
+    """Un frasco sencillo: el «producto» de los dibujos."""
+    w = h * 0.46; x0, x1 = (cx - w / 2) * S, (cx + w / 2) * S
+    dr.rounded_rectangle((x0, (cy - h * 0.28) * S, x1, (cy + h / 2) * S), int(h * 0.09 * S), fill=cuerpo)
+    dr.rectangle(((cx - w * 0.22) * S, (cy - h * 0.40) * S, (cx + w * 0.22) * S, (cy - h * 0.26) * S), fill=cuerpo)
+    dr.rounded_rectangle(((cx - w * 0.30) * S, (cy - h / 2) * S, (cx + w * 0.30) * S, (cy - h * 0.38) * S), int(h * 0.03 * S), fill=tapa)
+    dr.rounded_rectangle((x0 + w * 0.12 * S, (cy - h * 0.06) * S, x1 - w * 0.12 * S, (cy + h * 0.26) * S), int(h * 0.03 * S), fill=etiqueta)
+
+def v_chat(im, dr, p, y0, y1):
+    f = F(800, 50); le = envolver(dr, p.get('ejemplo', 'Hazme un guion para un reel'), f, 620)[:3]
+    hb = len(le) * 66 + 56; alto = 96 + hb + 36 + 170 + 44; y = y0 + max(0, (y1 - y0 - alto) / 2)
+    dr.rounded_rectangle((90 * S, y * S, 990 * S, (y + alto) * S), 34 * S, fill=C['panel'], outline=C['borde'], width=3 * S)
+    for j, col in enumerate(('#ff5f57', '#febc2e', '#28c840')): dr.ellipse(((128 + j * 30) * S, (y + 34) * S, (148 + j * 30) * S, (y + 54) * S), fill=col)
+    dr.text((540 * S, (y + 44) * S), 'Asistente de IA', font=F(800, 28), fill=C['gris'], anchor='mm')
+    wb = max(ancho(dr, l, f) for l in le) / S + 76; yb = y + 96      # lo que escribes tú, a la derecha
+    dr.rounded_rectangle(((950 - wb) * S, yb * S, 950 * S, (yb + hb) * S), 30 * S, fill=C['azul'])
+    for j, l in enumerate(le): dr.text(((950 - wb + 38) * S, (yb + 28 + 33 + j * 66) * S), l, font=f, fill='white', anchor='lm')
+    yr = yb + hb + 36                                               # la respuesta de la IA, a la izquierda
+    dr.ellipse((130 * S, yr * S, 200 * S, (yr + 70) * S), fill=C['claro']); brillo(dr, 165, yr + 35, 22)
+    dr.rounded_rectangle((220 * S, yr * S, 760 * S, (yr + 170) * S), 30 * S, fill='#1a2440')
+    for j, wl in enumerate((460, 400, 250)): dr.rounded_rectangle((258 * S, (yr + 36 + j * 40) * S, (258 + wl) * S, (yr + 54 + j * 40) * S), 9 * S, fill='#3a4a78' if j else '#5a6da8')
+    dr.ellipse((690 * S, (yr + 104) * S, 790 * S, (yr + 204) * S), fill=C['verde'])
+    dr.line((715 * S, (yr + 156) * S, 734 * S, (yr + 175) * S, 767 * S, (yr + 136) * S), fill='#062814', width=9 * S, joint='curve')
+
+def v_documento(im, dr, p, y0, y1):
+    it = (p.get('items') or ['Gancho', 'Idea', 'Cierre'])[:3]; fila = 150; alto = 70 + len(it) * fila; y = y0 + max(0, (y1 - y0 - alto) / 2)
+    dr.rounded_rectangle((204 * S, (y + 16) * S, 904 * S, (y + alto + 16) * S), 30 * S, fill='#050810')
+    dr.rounded_rectangle((190 * S, y * S, 890 * S, (y + alto) * S), 30 * S, fill='#f2f5ff')
+    cols = ((C['amarillo'], '#231a00'), (C['azul'], '#ffffff'), (C['verde'], '#062814'))
+    for j, t in enumerate(it):
+        yy = y + 50 + j * fila; f = F(800, 34); w = ancho(dr, t.upper(), f) / S + 44
+        dr.rounded_rectangle((236 * S, yy * S, (236 + w) * S, (yy + 60) * S), 16 * S, fill=cols[j][0])
+        dr.text(((236 + w / 2) * S, (yy + 30) * S), t.upper(), font=f, fill=cols[j][1], anchor='mm')
+        dr.rounded_rectangle(((236 + w + 24) * S, (yy + 20) * S, 844 * S, (yy + 40) * S), 10 * S, fill='#b9c3e0')
+        dr.rounded_rectangle((236 * S, (yy + 84) * S, (700 - j * 90) * S, (yy + 104) * S), 10 * S, fill='#d3daee')
+    brillo(dr, 905, y + 10, 46, C['amarillo']); brillo(dr, 160, y + alto - 20, 30, C['claro'])
+
+def v_movil(im, dr, p, y0, y1):
+    h = min(640, y1 - y0); w = h * 0.54; cx = 540; y = y0 + (y1 - y0 - h) / 2; x0 = cx - w / 2
+    dr.rounded_rectangle((x0 * S, y * S, (x0 + w) * S, (y + h) * S), int(h * 0.09 * S), fill='#05070d', outline='#3a4a78', width=4 * S)
+    m = h * 0.025; degradado(im, (x0 + m, y + m, x0 + w - m, y + h - m), '#3b6cff', '#8a4dff', h * 0.07); dr = ImageDraw.Draw(im)
+    r = h * 0.105; cy = y + h * 0.43
+    dr.ellipse(((cx - r) * S, (cy - r) * S, (cx + r) * S, (cy + r) * S), fill='white')
+    dr.polygon([((cx - r * .32) * S, (cy - r * .48) * S), ((cx + r * .52) * S, cy * S), ((cx - r * .32) * S, (cy + r * .48) * S)], fill=C['azul'])
+    dr.rounded_rectangle(((cx - w * .30) * S, (y + h * .70) * S, (cx + w * .30) * S, (y + h * .77) * S), 10 * S, fill='#0a1020')   # subtítulo
+    dr.rounded_rectangle(((cx - w * .24) * S, (y + h * .725) * S, (cx + w * .24) * S, (y + h * .745) * S), 5 * S, fill='white')
+    for j in range(3): rr = h * .032; yy = y + h * (.50 + j * .09); dr.ellipse(((x0 + w - m - rr * 3) * S, (yy - rr) * S, (x0 + w - m - rr) * S, (yy + rr) * S), fill=C['rojo'] if j == 0 else 'white')
+    dr.rounded_rectangle(((cx - w * .16) * S, (y + m * 1.6) * S, (cx + w * .16) * S, (y + m * 2.6) * S), 8 * S, fill='#05070d')
+    brillo(dr, x0 - 90, y + h * .22, 52, C['amarillo']); brillo(dr, x0 + w + 100, y + h * .16, 36, C['claro']); brillo(dr, x0 - 60, y + h * .72, 30, C['claro']); brillo(dr, x0 + w + 80, y + h * .62, 48, C['amarillo'])
+
+def v_antes_despues(im, dr, p, y0, y1):
+    it = (p.get('items') or ['ANTES', 'DESPUÉS'])[:2]; h = min(600, y1 - y0 - 40); y = y0 + (y1 - y0 - h) / 2 + 20
+    degradado(im, (90, y, 480, y + h), '#474e60', '#22262f', 34); degradado(im, (600, y, 990, y + h), '#3b6cff', '#8a4dff', 34); dr = ImageDraw.Draw(im)
+    producto(dr, 285, y + h * .55, h * .5, '#7d8494', '#5c6270', '#949aa8')
+    dr.ellipse((690 * S, (y + h * .80) * S, 900 * S, (y + h * .88) * S), fill='#2a2f9e')
+    producto(dr, 795, y + h * .55, h * .56, '#ffffff', C['amarillo'], '#3b6cff')
+    brillo(dr, 905, y + h * .26, 44); brillo(dr, 670, y + h * .38, 28); brillo(dr, 930, y + h * .62, 24, C['amarillo'])
+    chip(dr, it[0].upper(), 285, y, '#8f9bb8', '#0a1020', 30); chip(dr, it[1].upper(), 795, y, C['verde'], '#062814', 30)
+    dr.line((505 * S, (y + h / 2) * S, 575 * S, (y + h / 2) * S), fill='white', width=10 * S)
+    dr.line((550 * S, (y + h / 2 - 26) * S, 578 * S, (y + h / 2) * S, 550 * S, (y + h / 2 + 26) * S), fill='white', width=10 * S, joint='curve')
+
+def v_lista(im, dr, p, y0, y1):
+    it = (p.get('items') or ['Listo'])[:3]; alto = len(it) * 130 + (len(it) - 1) * 30; y = y0 + max(0, (y1 - y0 - alto) / 2)
+    for l in it:
+        dr.rounded_rectangle((90 * S, y * S, 990 * S, (y + 130) * S), 26 * S, fill=C['panel'], outline=C['borde'], width=3 * S)
+        dr.ellipse((126 * S, (y + 27) * S, 202 * S, (y + 103) * S), fill=C['verde'])
+        dr.line((146 * S, (y + 67) * S, 160 * S, (y + 81) * S, 184 * S, (y + 52) * S), fill='#062814', width=8 * S, joint='curve')
+        dr.text((236 * S, (y + 65) * S), l, font=ajusta(dr, l, 800, 56, 700)[0], fill='#e9eeff', anchor='lm'); y += 160
+
+VISUALES = {'chat': v_chat, 'documento': v_documento, 'movil': v_movil, 'antes_despues': v_antes_despues, 'lista': v_lista}
+
 def paso(c, k, n):
+    """Un paso: título corto, un dibujo grande y, como mucho, una frase."""
     p = c['pasos'][k]; im, dr = nueva('noche'); tot = len(c['pasos'])
-    r = 56 * S; cx, cy = 126 * S, 200 * S
+    r = 50 * S; cx, cy = 126 * S, 150 * S
     dr.ellipse((cx - r, cy - r, cx + r, cy + r), fill='#0d1832', outline=C['claro'], width=5 * S)
-    dr.text((cx, cy + 2 * S), str(k + 1), font=F(800, 64), fill='white', anchor='mm')
-    dr.text((cx + r + 26 * S, cy), f'PASO {k + 1} DE {tot}', font=F(800, 30), fill=C['gris'], anchor='lm')
-    # mide primero todo el bloque para centrarlo en vertical entre la cabecera y el pie
-    ft = F(800, 86); lt = envolver(dr, p['titulo'], ft, 900)
-    if len(lt) > 3: ft = F(800, 70); lt = envolver(dr, p['titulo'], ft, 900)
-    fx = F(400, 50); lx = envolver(dr, p['texto'], fx, 880)
-    fe = F(400, 42); le = envolver(dr, p['ejemplo'], fe, 770) if p.get('ejemplo') else []
-    alto_ej = (104 + len(le) * 60) if le else 0
-    total = len(lt) * 98 + 30 + len(lx) * 70 + (50 + alto_ej if le else 0)
-    y = max(330, 300 + (760 - total) / 2 + 49)
-    for i, l in enumerate(lt):
-        dr.text((90 * S, y * S), l, font=ft, fill=C['claro'] if i == len(lt) - 1 and len(lt) > 1 else C['blanco'], anchor='lm'); y += 98
-    y += 30
-    for l in lx: dr.text((90 * S, y * S), l, font=fx, fill=C['texto'], anchor='lm'); y += 70
-    if le:
-        y += 20
-        dr.rounded_rectangle((90 * S, y * S, 990 * S, (y + alto_ej) * S), 26 * S, fill=C['panel'], outline=C['borde'], width=3 * S)
-        for j, col in enumerate(('#ff5f57', '#febc2e', '#28c840')): dr.ellipse(((124 + j * 26) * S, (y + 28) * S, (140 + j * 26) * S, (y + 44) * S), fill=col)
-        yy = y + 104
-        for l in le: dr.text((126 * S, yy * S), l, font=fe, fill='#e9eeff', anchor='lm'); yy += 60
-    kal(im, 880, 1130, 210, 'gafas' if k % 2 == 0 else 'normal', 'senala', -1); pie(ImageDraw.Draw(im), k + 1, n); return im
+    dr.text((cx, cy + 2 * S), str(k + 1), font=F(800, 58), fill='white', anchor='mm')
+    dr.text((cx + r + 24 * S, cy), f'PASO {k + 1} DE {tot}', font=F(800, 30), fill=C['gris'], anchor='lm')
+    px = 104; ft = F(800, px); lt = envolver(dr, p['titulo'], ft, 900)
+    while len(lt) > 2 and px > 64: px -= 8; ft = F(800, px); lt = envolver(dr, p['titulo'], ft, 900)
+    y = 300
+    for i, l in enumerate(lt[:2]):
+        dr.text((90 * S, y * S), l, font=ft, fill=C['claro'] if i == len(lt[:2]) - 1 and len(lt) > 1 else C['blanco'], anchor='lm'); y += px * 1.1
+    frase = p.get('frase') or ''; fx = F(400, 44); lf = envolver(dr, frase, fx, 640)[:2] if frase else []
+    y1 = 1090 if lf else 1130
+    tipo = p.get('visual') or ('chat' if p.get('ejemplo') else 'lista' if p.get('items') else 'movil')
+    VISUALES.get(tipo, v_movil)(im, dr, p, y - px * 0.55 + 50, y1); dr = ImageDraw.Draw(im)
+    for i, l in enumerate(lf): dr.text((90 * S, (1150 + i * 56 - (len(lf) - 1) * 14) * S), l, font=fx, fill=C['texto'], anchor='lm')
+    if lf or tipo in ('chat', 'lista'): kal(im, 900, 1125 if lf else 1135, 170, 'gafas' if k % 2 == 0 else 'feliz', 'senala', -1)
+    pie(ImageDraw.Draw(im), k + 1, n); return im
 
 def remate(c, i, n):
     im, dr = nueva('alerta'); titular(dr, 250, 'TE AHORRAS', 'TODO ESTO', 96, C['rojo'])
@@ -177,15 +266,13 @@ def cierre(c, n):
     cuenta = c.get('cuenta', '@kalliastudio.ai'); f = F(800, 58); w = ancho(dr, cuenta, f) + 90 * S
     dr.rounded_rectangle((W / 2 - w / 2, 420 * S, W / 2 + w / 2, 520 * S), 50 * S, fill='#0a1020', outline=C['claro'], width=4 * S)
     dr.text((W / 2, 470 * S), cuenta, font=f, fill='white', anchor='mm')
-    kal(im, 540, 760, 360, 'feliz', 'saluda'); dr = ImageDraw.Draw(im)
-    dr.text((W / 2, 1040 * S), 'Más tutoriales de IA para tu negocio', font=F(800, 44), fill='#e9eeff', anchor='mm')
-    dr.text((W / 2, 1110 * S), 'Guarda esta publicación para cuando la necesites', font=F(400, 34), fill=C['gris'], anchor='mm')
-    dr.text((W / 2, 1180 * S), 'Hacemos vídeos con IA para marcas · enlace en la bio', font=F(400, 30), fill=C['gris'], anchor='mm')
+    kal(im, 540, 780, 400, 'feliz', 'saluda'); dr = ImageDraw.Draw(im)
+    dr.text((W / 2, 1080 * S), 'Guárdalo para luego', font=F(800, 56), fill='#e9eeff', anchor='mm')
     pie(dr, n - 1, n, False); return im
 
 def main():
     c = json.load(open(sys.argv[1], encoding='utf-8')); base = sys.argv[2]
-    assert 2 <= len(c['pasos']) <= 4, 'tiene que haber entre 2 y 4 pasos'
+    assert 2 <= len(c["pasos"]) <= 5, 'tiene que haber entre 2 y 4 pasos'
     n = 1 + len(c['pasos']) + (1 if c.get('remate') else 0) + 1
     pant = [portada(c, n)] + [paso(c, k, n) for k in range(len(c['pasos']))]
     if c.get('remate'): pant.append(remate(c, len(pant), n))
