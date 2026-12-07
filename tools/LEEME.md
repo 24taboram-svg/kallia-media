@@ -1,9 +1,6 @@
 # Herramientas
 
-`igcard.py` genera la imagen 1080×1350 de las publicaciones de Instagram de Kallia Studio.
-
-    python3 tools/igcard.py "TITULAR COMPLETO" "PARTE EN AZUL" ig/AAAA-MM-DD.jpg
-
-- El titular debe tener 14 palabras como máximo.
-- La parte en azul tiene que ser un trozo literal del titular (normalmente el final).
-- Tipografía: Archivo (licencia SIL Open Font License).
+- `carrusel.py` — **el formato vigente de las publicaciones de imagen**: un carrusel de 4 a 7 pantallas (1080×1350) con el mismo estilo que los reels (fondo azul noche, titular con la última palabra en cursiva, mascota Kal). Se le pasa un JSON con el contenido; las instrucciones están al principio del archivo.
+  `python3 tools/carrusel.py contenido.json ig/AAAA-MM-DD` → `ig/AAAA-MM-DD-1.jpg`, `-2.jpg`…
+- `igcard.py` — formato antiguo (una tarjeta oscura con una frase). Ya no se usa: el dueño descartó ese estilo el 7 de diciembre de 2026.
+- `archivo-400.ttf`, `archivo-800.ttf`, `serif-italic.ttf` — tipografías que usan las herramientas.
