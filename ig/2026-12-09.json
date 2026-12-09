@@ -1,0 +1,14 @@
+{
+  "etiqueta": "TUTORIAL",
+  "titulo1": "EL GUION DE TU REEL",
+  "titulo2": "ESCRITO CON IA",
+  "pasos": [
+    {"titulo": "Dile qué vendes", "visual": "chat", "ejemplo": "Vendo velas artesanales a quien busca regalo"},
+    {"titulo": "Pide tres ganchos", "visual": "lista", "items": ["Gancho uno", "Gancho dos", "Gancho tres"]},
+    {"titulo": "Pide el guion", "visual": "documento", "items": ["Gancho", "Idea", "Cierre"], "frase": "Treinta segundos, frases cortas"},
+    {"titulo": "Léelo en voz alta", "visual": "movil", "frase": "Cambia lo que no suene a ti"}
+  ],
+  "remate": ["Folio en blanco", "Horas pensando"],
+  "cuenta": "@kalliastudio.ai",
+  "reel": "https://raw.githubusercontent.com/24taboram-svg/kallia-media/main/reels/2026-12-08.mp4"
+}
