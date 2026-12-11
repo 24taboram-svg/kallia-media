@@ -1,0 +1,14 @@
+{
+  "etiqueta": "TRUCO DE IA",
+  "titulo1": "QUÉ CENAR HOY",
+  "titulo2": "CON UNA FOTO",
+  "pasos": [
+    {"titulo": "Fotografía tu nevera", "visual": "movil", "frase": "Con la puerta bien abierta"},
+    {"titulo": "Súbela a ChatGPT", "visual": "chat", "ejemplo": "Dame tres cenas con esto"},
+    {"titulo": "Elige una cena", "visual": "lista", "items": ["Cena uno", "Cena dos", "Cena tres"], "frase": "Revisa que vio bien los ingredientes"},
+    {"titulo": "Pide la receta", "visual": "documento", "items": ["Ingredientes", "Pasos", "Tiempo"]}
+  ],
+  "remate": ["Pensar qué cenar", "Buscar recetas"],
+  "cuenta": "@kalliastudio.ai",
+  "reel": "https://raw.githubusercontent.com/24taboram-svg/kallia-media/main/reels/2026-12-10.mp4"
+}
