@@ -1,0 +1,14 @@
+{
+  "etiqueta": "TUTORIAL",
+  "titulo1": "FOTO DE PRODUCTO",
+  "titulo2": "HECHA CON IA",
+  "pasos": [
+    {"titulo": "Haz la foto", "visual": "movil", "frase": "Con el móvil, junto a una ventana"},
+    {"titulo": "Pide otro fondo", "visual": "chat", "ejemplo": "Ponlo sobre mármol con luz suave"},
+    {"titulo": "Compara las dos", "visual": "antes_despues", "items": ["ANTES", "DESPUÉS"]},
+    {"titulo": "Revisa tu producto", "visual": "lista", "items": ["Misma etiqueta", "Mismo color", "Misma forma"]}
+  ],
+  "remate": ["Estudio de fotos", "Focos y fondos"],
+  "cuenta": "@kalliastudio.ai",
+  "reel": "https://raw.githubusercontent.com/24taboram-svg/kallia-media/main/reels/2026-12-13.mp4"
+}
