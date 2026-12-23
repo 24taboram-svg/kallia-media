@@ -1,0 +1,14 @@
+{
+  "etiqueta": "TRUCO DE IA",
+  "titulo1": "ENSÉÑALE TU WEB",
+  "titulo2": "A CLAUDE",
+  "pasos": [
+    {"titulo": "Sube una captura", "visual": "chat", "ejemplo": "¿Qué no se entiende de mi web?", "frase": "Vale la versión gratis"},
+    {"titulo": "Mira qué revisa", "visual": "lista", "items": ["Lo confuso", "Lo que falta", "El titular"]},
+    {"titulo": "Pide otro titular", "visual": "chat", "ejemplo": "Escríbeme un titular más claro"},
+    {"titulo": "Corrige tu web", "visual": "documento", "items": ["Titular", "Precio", "Botón"]}
+  ],
+  "remate": ["Pagar una revisión", "Semanas de dudas"],
+  "cuenta": "@kalliastudio.ai",
+  "reel": "https://raw.githubusercontent.com/24taboram-svg/kallia-media/main/reels/2026-12-22.mp4"
+}
